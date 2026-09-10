@@ -1,0 +1,62 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Business {
+  id            String         @id @default(uuid())
+  name          String
+  category      String
+  createdAt     DateTime       @default(now())
+  agents        Agent[]
+  calls         Call[]
+  appointments  Appointment[]
+  leads         Lead[]
+}
+
+model Agent {
+  id          String   @id @default(uuid())
+  businessId  String
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name        String
+  voice       String
+  language    String
+  personality String   @default("Professional")
+  greeting    String
+}
+
+model Call {
+  id          String   @id @default(uuid())
+  businessId  String
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  caller      String
+  duration    Int
+  status      String   @default("Completed")
+  summary     String?
+  createdAt   DateTime @default(now())
+}
+
+model Appointment {
+  id           String   @id @default(uuid())
+  businessId   String
+  business     Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  customerName String
+  service      String
+  dateTime     DateTime
+  status       String   @default("Scheduled")
+}
+
+model Lead {
+  id         String   @id @default(uuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name       String
+  phone      String
+  email      String?
+  reason     String
+  createdAt  DateTime @default(now())
+}
